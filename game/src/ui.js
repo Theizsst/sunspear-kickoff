@@ -162,15 +162,22 @@ const UI = (() => {
   }
 
   function drawFullTime(ctx) {
-    panel(ctx, VIEW.w / 2 - 250, 150, 500, 240, 'rgba(13,20,27,0.90)');
+    // The panel is sized from the score line itself: full team names
+    // at this size measure wider than a fixed panel, so measure first
+    // and let the panel grow to fit with margins on both sides.
+    const s = Match.score;
+    const scoreLine = `${TEAM.home.name} ${s.home} - ${s.away} ${TEAM.away.name}`;
+    ctx.font = 'bold 34px Verdana, sans-serif';
+    const need = ctx.measureText(scoreLine).width + 72;
+    const w = Math.max(520, need);
+    panel(ctx, VIEW.w / 2 - w / 2, 150, w, 240, 'rgba(13,20,27,0.90)');
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillStyle = '#ffd34d';
     ctx.font = 'bold 30px Verdana, sans-serif';
     ctx.fillText('FULL TIME', VIEW.w / 2, 192);
     ctx.fillStyle = '#ffffff';
-    ctx.font = 'bold 40px Verdana, sans-serif';
-    const s = Match.score;
-    ctx.fillText(`${TEAM.home.name} ${s.home} - ${s.away} ${TEAM.away.name}`, VIEW.w / 2, 244);
+    ctx.font = 'bold 34px Verdana, sans-serif';
+    ctx.fillText(scoreLine, VIEW.w / 2, 244);
     const winner = s.home === s.away ? 'Honours even at the whistle.'
       : `${TEAM[s.home > s.away ? 'home' : 'away'].name} take the match.`;
     ctx.font = '16px Verdana, sans-serif';
